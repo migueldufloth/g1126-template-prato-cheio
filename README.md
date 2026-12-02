@@ -18,38 +18,43 @@ Atividade de diagramas UML (estados da doação e sequência do aceite): [docs/d
 
 ## Como rodar
 
-Requisito: **Node.js 22.13 ou superior**. Mais nada — o banco da Unidade 1 é SQLite, embutido no próprio Node.
-
-> Esta é a **stack preferencial** da disciplina. Se o seu grupo optar por outra, registre o ADR de justificativa e garanta os mesmos compromissos: repositório público com CI verde, rota de saúde, testes por um comando, os três comandos documentados aqui no README e banco relacional migrado para PostgreSQL na Unidade 3.
+Requisitos: **Node.js 22.13 ou superior** e um **PostgreSQL 16** acessível. O jeito mais simples de ter o banco é o Docker (o mesmo `postgres:16-alpine` do CI).
 
 ```bash
+# 1. Subir o PostgreSQL (cria os bancos pratocheio e pratocheio_test)
+docker compose up -d
+
+# 2. Configurar a conexão (valores de exemplo, iguais aos do docker-compose.yml)
+cp .env.example .env          # no Windows (PowerShell): copy .env.example .env
+
+# 3. Os comandos do projeto
 npm install       # só na primeira vez
-npm run db:migrar # cria o schema (arquivo dados.sqlite)
+npm run db:migrar # cria o schema no banco da DATABASE_URL
 npm start         # sobe em http://localhost:3000
-npm test          # roda os testes
+npm test          # roda os testes (no banco da DATABASE_URL_TEST)
 npm run dev       # sobe recarregando a cada alteração
 ```
 
-Os testes usam SQLite **em memória**, então não sujam o banco de desenvolvimento.
+Para conferir que subiu: `curl http://localhost:3000/api/saude` responde `{"ok":true}`.
 
-> Ao rodar `npm test` o Node imprime `ExperimentalWarning: SQLite is an experimental feature`.
-> É esperado — o módulo embutido `node:sqlite` ainda é marcado como experimental. Não é erro e não reprova o CI.
+**Sem Docker?** Instale o PostgreSQL 16 na máquina, crie os dois bancos (`createdb pratocheio` e `createdb pratocheio_test`) e ajuste usuário e senha no `.env`:
 
-> **Atenção:** não deixe o repositório dentro de uma pasta sincronizada (OneDrive, Google Drive, Dropbox) nem em disco de rede. O SQLite precisa de trava de arquivo e nesses lugares falha com `disk I/O error`. Clone em uma pasta local comum, por exemplo `~/dev/`.
+```
+DATABASE_URL=postgres://USUARIO:SENHA@localhost:5432/pratocheio
+DATABASE_URL_TEST=postgres://USUARIO:SENHA@localhost:5432/pratocheio_test
+```
 
-## O banco: SQLite agora, PostgreSQL depois
+O `.env` é lido automaticamente pelos scripts (`node --env-file-if-exists=.env`) e pelo Vitest, e não vai para o Git. **Use bancos diferentes** para `DATABASE_URL` e `DATABASE_URL_TEST`: os testes apagam as doações antes de cada caso.
 
-| Unidade | Banco | O que precisa instalar |
+## O banco: de SQLite para PostgreSQL
+
+| Unidade | Banco | Onde está registrado |
 |---|---|---|
-| 1 — Análise | **SQLite** (`node:sqlite`, embutido) | nada além do Node |
-| 2 — Projeto | SQLite | nada |
-| 3 — Construção | **PostgreSQL** (após refatorar) | um PostgreSQL acessível — o caminho é escolha do grupo |
+| 1 — Análise | SQLite (`node:sqlite`, embutido) | [ADR 0001](docs/adr/0001-escolha-da-stack.md) |
+| 2 — Projeto | SQLite; decisão de migrar | [ADR 0002](docs/adr/0002-migrar-sqlite-para-postgresql.md), [ADR 0003](docs/adr/0003-revisao-banco-multiplas-cidades.md) |
+| 3 — Construção | **PostgreSQL 16** (`pg`) | [Refatoração 1](docs/refatoracoes.md) — PR #19, 33 testes verdes antes e depois |
 
-A troca não é acidente de percurso: na Unidade 2 vocês registram a decisão em um **ADR** (alternativas, consequências, riscos) e na Unidade 3 executam a **refatoração** — com os testes existentes provando que o comportamento se manteve.
-
-O `src/db.js` foi desenhado para isso: ele expõe `query()` devolvendo `{ rows }`, então a troca do banco fica contida nele e não vaza para as regras de negócio.
-
-**Como o PostgreSQL vai subir é decisão do grupo**, comparada no mesmo ADR: instalar o PostgreSQL na máquina, subir um contêiner, ou usar um serviço gerenciado gratuito (Neon, Supabase, Render). A disciplina não impõe o caminho — exige o banco alcançável por `DATABASE_URL`, o schema migrado e o CI verde. Cada opção tem custo e risco diferentes, e reconhecê-los é parte da decisão.
+A troca ficou contida em `src/db.js`: ele expõe `query(sql, valores)` devolvendo `{ rows, alteradas }` e converte `?` em `$1, $2…`, então `src/doacoes.js` e `src/app.js` não mudaram na migração. No CI, o PostgreSQL sobe como `services:` do job ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Estrutura
 
@@ -87,13 +92,13 @@ peça a revisão de **outro integrante**. Só então faça o merge.
 
 ## O que já está pronto e o que falta
 
-Pronto (Trabalho 1 — walking skeleton): estrutura do projeto, interface básica, rota de
-saúde, conexão com o banco e o schema (`src/db.js`), CI configurado, e a história zero
-funcionando ponta a ponta — **um doador publica uma doação → uma ONG vê a doação → a ONG
-a aceita e ela sai da lista.** Os 6 testes em `tests/doacoes.test.js` passam com `npm test`.
+| Unidade | O que entrou | Onde ver |
+|---|---|---|
+| 1 | História zero: publicar → listar → aceitar (some da lista) | [`docs/analise.md`](docs/analise.md) |
+| 2 | Reserva com prazo de 20 min (H4), cancelamento pelo doador (H5), filtro por tipo (H6) | [`docs/projeto.md`](docs/projeto.md) |
+| 3 | Migração para PostgreSQL, 4 refatorações, observações de retirada (H7), integração e validação | [`docs/refatoracoes.md`](docs/refatoracoes.md), [`docs/validacao.md`](docs/validacao.md), [`docs/demo.md`](docs/demo.md) |
 
-Falta: as demais histórias do produto (Trabalho 2 — projeto) e a refatoração do banco
-para PostgreSQL (Trabalho 3 — construção).
+Limitações conhecidas (sem login, todo erro devolve 400, etc.): ver `docs/validacao.md` e o fim de `docs/refatoracoes.md`.
 
 ## Uso de IA
 
