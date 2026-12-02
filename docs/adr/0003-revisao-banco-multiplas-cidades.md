@@ -66,7 +66,25 @@ Preservamos a ADR-0002 como histórico: ela registra por que escolhemos PostgreS
 - **Diferença entre ambientes** (local x produção). *Mitigação:* mesma versão do PostgreSQL no Docker e no provedor.
 **Quando reavaliar:** se o volume exceder os limites do plano escolhido, se o custo ou a disponibilidade do provedor virarem problema, ou se surgirem necessidades como réplicas de leitura (não previstas agora, por não haver evidência de que sejam necessárias).
 
-## Estado da implementação (Entrega 2)
+## Estado da implementação (Entrega 3)
+
+- **Motor de banco (decisão 1): executado.** O código roda em PostgreSQL desde o PR #19 (ver ADR-0002).
+- **Hospedagem gerenciada (decisão 2): ainda não executada.** O produto não tem ambiente de produção. O PostgreSQL roda em contêiner, como previsto aqui para desenvolvimento e CI (`docker-compose.yml` e o serviço `postgres:16-alpine` do CI). O provedor gerenciado continua sem escolha; como o acesso é só por `DATABASE_URL`, adotá-lo não exige mudar o código.
+- **Trabalho decorrente:**
+
+| Item | Estado | Onde |
+|---|---|---|
+| Aceite atômico provado por teste | feito | `tests/repositorio.test.js` (chama o `UPDATE` direto, sem passar pela regra) |
+| Pool de conexões | feito | `Pool` do `pg` em `src/db.js` (tamanho padrão) |
+| Datas com fuso (`timestamptz`) | feito | `criada_em`, `reservada_em`, `cancelada_em` em `src/db.js` |
+| Segredos fora do repositório | feito | `.env` no `.gitignore`; `.env.example` só com valores de exemplo |
+| Índices | não feito | nenhum índice além da chave primária |
+| Filtro por cidade/região | não feito | a tabela `doacoes` não tem coluna de cidade |
+| Paginação da lista | não feito | `listarDisponiveis()` devolve todas as disponíveis |
+
+Os itens não feitos dependem do cenário de várias cidades, que nenhuma história das Entregas 2 e 3 pediu.
+
+## Estado da implementação (Entrega 2 — histórico)
 
 - Esta ADR é a **revisão prevista** na Decisão 3 da Aula 06 (`docs/atividades/aula06.md`), que manteve o PostgreSQL em Docker local para a N1 e a N2 e deixou a hospedagem para ser revisitada. **A mudança de hospedagem ainda não foi executada:** hoje o código roda em SQLite, e o provedor gerenciado só será escolhido e configurado na Unidade 3 (a escolha do provedor continua aberta).
 - **O que já existe e sustenta a decisão:** os testes de concorrência (duas reservas simultâneas e cancelar × reservar), que mostram que as mudanças de status são atômicas; e o acesso ao banco concentrado em `src/db.js` e `src/repositorio.js`, que limita a troca de banco a essas duas camadas.
