@@ -140,7 +140,7 @@ describe('caracterização: valores padrão e prazo da reserva', () => {
     const id = await publicar();
     const res = await acao(id, 'reservar', { ong: 'A' });
     expect(Object.keys(res.body).sort()).toEqual([
-      'cancelada_em', 'criada_em', 'id', 'motivo_cancelamento', 'ong',
+      'cancelada_em', 'criada_em', 'id', 'motivo_cancelamento', 'observacoes', 'ong',
       'quantidade', 'reservada_em', 'reservada_por', 'status', 'tipo', 'validade',
     ]);
     expect(res.body).toMatchObject({ id, tipo: 'Feijão', status: 'reservada', reservada_por: 'A' });
