@@ -117,22 +117,23 @@ Ver [`docs/adr/`](adr/).
 | 0002 | **Migração de SQLite para PostgreSQL** (ADR obrigatória) | Aceita, parcialmente substituída pela 0003 |
 | 0003 | Revisão do banco para várias cidades (hospedagem gerenciada) | Aceita |
 
-Os ADRs 0002 e 0003 têm uma seção "Estado da implementação": a decisão de migrar para PostgreSQL está
-aceita, mas **a migração ainda não foi executada** e o código segue em SQLite. Também registram que a troca
-não fica só no `db.js`, porque o `repositorio.js` usa SQL específico do SQLite (marcador `?` e
-`datetime('now', '+20 minutes')`).
+Os ADRs 0002 e 0003 têm uma seção "Estado da implementação" por entrega. Na Entrega 2, a decisão de migrar
+para PostgreSQL estava aceita, mas a migração ainda não tinha sido executada. **Na Entrega 3 ela foi executada**
+(PR #19): o código roda em PostgreSQL, e a troca mexeu em `db.js` e no SQL do `repositorio.js`, sem tocar em
+`doacoes.js` nem em `app.js`. A hospedagem gerenciada do ADR 0003 continua não executada (não há ambiente
+de produção).
 
 ## 5. Requisitos não funcionais
 
 | # | Requisito | Como afeta o design | Como verificamos |
 |---|---|---|---|
 | RNF1 | **Consistência sob concorrência:** uma doação nunca pode ter dois destinos (duas ONGs, ou reservada e cancelada ao mesmo tempo), mesmo com pedidos simultâneos. | Toda transição de status é um único `UPDATE` condicional, e a regra de negócio confere `alteradas`. A checagem feita antes do `UPDATE` não basta sozinha. Também é um dos motivos para ir ao PostgreSQL (MVCC, ADR-0002). | Testes com `Promise.all`: corrida de reserva e corrida cancelar x reservar. |
-| RNF2 | **Custo de infraestrutura ~zero:** o piloto não pode depender de serviço pago nem de processo extra rodando. | Expiração da reserva feita na consulta (`atualizarExpiradas`) em vez de cron ou fila; SQLite embutido agora e PostgreSQL em Docker local no desenvolvimento (Decisão 3, Aula 6; ADR-0003). Custo aceito: toda leitura faz também uma escrita. | `npm test` e o CI rodam sem nenhum serviço externo. |
+| RNF2 | **Custo de infraestrutura ~zero:** o piloto não pode depender de serviço pago nem de processo extra rodando. | Expiração da reserva feita na consulta (`atualizarExpiradas`) em vez de cron ou fila; PostgreSQL em contêiner Docker no desenvolvimento e no CI (Decisão 3, Aula 6; ADR-0003), sem serviço pago. Custo aceito: toda leitura faz também uma escrita. | `npm test` e o CI rodam só com um PostgreSQL em contêiner (`docker-compose.yml` local, `services:` no CI), sem serviço externo pago. |
 | RNF3 | **Rastreabilidade do alimento:** precisa ser possível saber o que aconteceu com cada doação e quando (pedido da vigilância sanitária em `analise.md`). | Nada é apagado: cancelamento vira status com `cancelada_em` e `motivo_cancelamento`; reserva guarda `reservada_por` e `reservada_em`; aceite guarda a `ong`. | Testes conferem que data e motivo do cancelamento e dono da reserva ficam gravados. |
 
 ## 6. Critérios de validação do projeto
 
-- `npm test` passa: 33 testes na Entrega 2; **55 testes no PostgreSQL** na Entrega 3, cobrindo sucesso e erro de cada operação.
+- `npm test` passa: 33 testes na Entrega 2; **58 testes no PostgreSQL** na Entrega 3 (55 das histórias e refatorações + 3 de integração), cobrindo sucesso e erro de cada operação.
 - O CI do GitHub Actions fica verde em todo PR (testes + aplicação subindo em `/api/saude`).
 - Todo PR é integrado só depois de um "Approve" de outro integrante.
 - Demo no vídeo: publicar → reservar → confirmar; publicar → cancelar → tentar reservar (erro).

@@ -43,6 +43,22 @@
 
 Entre um e outro: atualizar a branch, CI do PR verde, revisão, merge, CI da `main` verde.
 
+## 5. A integração executada (02/12)
+
+Cada PR foi revisado e aprovado por quem não o abriu, mesclado com merge commit e só depois do CI da `main` verde o próximo entrou.
+
+| Ordem | PR | Merge na `main` | CI da `main` depois do merge |
+|:--:|---|---|---|
+| 1 | #25 — História 7 na `main` | `110bfc2` | [verde](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/46922275419) |
+| 2 | #26 — README para PostgreSQL | `1987199` | [verde](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/46923205819) |
+| 3 | #24 — revisão do grupo orangotango | `6ef3c7d` | [verde](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/46928494112) |
+| 4 | #27 — integração final | `e828c5b` | [verde](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/46927912731) |
+| 5 | #28 — estado da implementação nos ADRs 0002 e 0003 | — | — |
+
+- **Antes dos merges**, a `main` final foi simulada localmente (os PRs acima mesclados em sequência numa cópia da `main`): nenhum conflito de texto, `npm test` 58/58 no PostgreSQL 16, e `docs/evidencias/cenarios.sh` com os 14 passos no resultado esperado. A simulação seguiu só o README: `cp .env.example .env` sem editar, `npm run db:migrar`, `npm test`, `npm start`.
+- **O que deu errado:** os pushes dos merges #24 e #27 ficaram mais de 10 minutos sem disparar o CI. O motivo era externo: o GitHub registrava um incidente em Actions e Webhooks (githubstatus.com, 02/12). As execuções apareceram depois, ambas verdes. Não forçamos um commit direto na `main` para disparar o CI; esperamos.
+- **O que ficou de fora:** o ADR 0004 (PR #8) não entrou. Ele foi fechado em 15/10 por ser quase idêntico ao ADR 0002, e o texto ainda descreve o código em SQLite.
+
 ## Referências
 
 - FOWLER, M. *Continuous Integration*. martinfowler.com, 2006 (rev. 2024).

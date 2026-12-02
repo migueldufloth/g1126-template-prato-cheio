@@ -59,7 +59,19 @@ A migração fica barata de executar porque o `src/db.js` já isola o acesso ao 
 - Testes deixam de rodar em memória e o CI fica mais lento. *Mitigação:* usar service container no CI e limpar as tabelas entre testes.
 - Mais um componente que pode falhar (conexão, credenciais). *Mitigação:* rota de saúde verificando o banco e `.env.example` atualizado.
 
-## Estado da implementação (Entrega 2)
+## Estado da implementação (Entrega 3)
+
+- **A migração foi executada** no PR #19 (commits `1f53a92` e `c6b3923`, 04/11). O código roda em PostgreSQL; o SQLite não é mais usado.
+- **O que mudou:**
+  - `src/db.js`: `node:sqlite` trocado por `pg` (`Pool` via `DATABASE_URL`). A função `paraPostgres()` converte `?` em `$1, $2…`, então o resto do código continua usando `?`. O schema usa `GENERATED ALWAYS AS IDENTITY` e `TIMESTAMPTZ`, e `query()` devolve `alteradas` a partir do `rowCount`.
+  - `src/repositorio.js`: `datetime('now')` virou `now()` e a soma de minutos virou `interval`.
+  - CI: o job sobe um `postgres:16-alpine` como serviço. No desenvolvimento, o `docker-compose.yml` sobe a mesma imagem.
+  - Testes: deixaram de rodar em memória; rodam no PostgreSQL com `fileParallelism: false`, porque os arquivos dividem o mesmo banco.
+- **O que não mudou:** `src/doacoes.js` e `src/app.js` (0 linhas no diff). A separação prevista acima (`query()` em `db.js`, SQL só no `repositorio.js`) conteve a troca.
+- **"Como saberemos que deu certo" — resultado:** 33 testes verdes antes (SQLite, `23ac02c`) e depois (PostgreSQL). Só mudaram as 2 linhas dos testes que simulavam a expiração com SQL do SQLite. Ressalva: as corridas pela API citadas acima **não provavam a atomicidade**. Elas passavam mesmo sem `AND status = ?` no `UPDATE`, porque a regra confere o status antes de gravar. A prova real passou a ser `tests/repositorio.test.js` (Aula 13, ver `docs/refatoracoes.md`).
+- **Mitigações dos riscos:** `docker-compose.yml`, `.env.example` e README com o passo a passo do PostgreSQL. A rota `/api/saude` **não consulta o banco**; quem prova a conexão é o `migrar()` executado na subida do servidor, que derruba o processo se o banco não responder (o CI sobe o app e chama `/api/saude`).
+
+## Estado da implementação (Entrega 2 — histórico)
 
 - **A decisão está aceita; a execução da migração está prevista para a Unidade 3**, como define o `README`. Nesta entrega o código **continua em SQLite** (`node:sqlite`).
 - **O que já reflete a decisão no código:** todo acesso ao banco passa por `query()` em `src/db.js`, e o SQL fica em `src/repositorio.js`. As regras de negócio (`src/doacoes.js`) não conhecem o banco. As operações da Entrega 2 usam `UPDATE` condicional atômico e SQL parametrizado. **Mas o `repositorio.js` ainda tem SQL que só funciona no SQLite** (por exemplo `datetime('now', '+20 minutes')` na expiração da reserva), então a migração também vai mexer nele, não só no `db.js`.
