@@ -6,7 +6,7 @@
 
 **Onde conferir as evidências citadas:**
 - **Testes** — nome do `it` entre aspas, arquivo em `tests/`. Rodar: `npm test` (58 testes, 6 arquivos).
-- **CI da `main`** — GitHub Actions, workflow `CI` (PostgreSQL 16 como serviço, `npm test`, app subindo em `/api/saude`): *[colar aqui o link da execução verde na `main` depois do merge do PR desta entrega]*. Execuções anteriores: [PR #19 (migração)](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/41932865595/job/126933903765?pr=19), [PR #22 (refatorações)](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/43136343309/job/130912489550?pr=22).
+- **CI da `main`** — GitHub Actions, workflow `CI` (PostgreSQL 16 como serviço, `npm test`, app subindo em `/api/saude`): [execução verde na `main` depois do merge do PR #27 (commit `e828c5b`)](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/46927912731); a sequência completa de merges e CIs está em [`docs/integracao.md`](integracao.md), seção 5. Execuções anteriores: [PR #19 (migração)](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/41932865595/job/126933903765?pr=19), [PR #22 (refatorações)](https://github.com/migueldufloth/g1126-template-prato-cheio/actions/runs/43136343309/job/130912489550?pr=22).
 - **Execução manual** — [`docs/evidencias/execucao-2026-12-01.md`](evidencias/execucao-2026-12-01.md): os cenários C1–C3 com `curl` contra o servidor rodando, o estado gravado no PostgreSQL e a saída do `npm test`. Script reproduzível: `bash docs/evidencias/cenarios.sh`.
 - **Demo** — passos de [`docs/demo.md`](demo.md).
 

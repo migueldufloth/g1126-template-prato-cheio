@@ -133,7 +133,7 @@ de produção).
 
 ## 6. Critérios de validação do projeto
 
-- `npm test` passa: 33 testes na Entrega 2; **55 testes no PostgreSQL** na Entrega 3, cobrindo sucesso e erro de cada operação.
+- `npm test` passa: 33 testes na Entrega 2; **58 testes no PostgreSQL** na Entrega 3 (55 das histórias e refatorações + 3 de integração), cobrindo sucesso e erro de cada operação.
 - O CI do GitHub Actions fica verde em todo PR (testes + aplicação subindo em `/api/saude`).
 - Todo PR é integrado só depois de um "Approve" de outro integrante.
 - Demo no vídeo: publicar → reservar → confirmar; publicar → cancelar → tentar reservar (erro).
