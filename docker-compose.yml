@@ -1,0 +1,13 @@
+# PostgreSQL local para desenvolvimento e testes (mesma imagem do CI).
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pratocheio
+      POSTGRES_PASSWORD: pratocheio
+      POSTGRES_DB: pratocheio
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
