@@ -38,14 +38,14 @@
 |:--:|---|---|---|
 | 1 | `historia/observacoes-na-main` (História 7 + teste + tela) | `src/`, `tests/`, `public/`, `docs/projeto.md` | É a única mudança de código e de schema; tudo depois (evidências, demo) precisa dela na `main`. |
 | 2 | `docs/readme-postgres` | README, `package.json`, `vitest.config.js`, `docker-compose.yml`, `.env.example` | Muda como os scripts leem o ambiente: integrar antes do roteiro da demo, que depende do README. |
-| 3 | `docs/revisao-orangotango` e `adr/0004-reescrita-postgresql` | só `docs/` | Sem risco de conflito; entram em qualquer ordem. |
+| 3 | `docs/revisao-orangotango` e `adr/0004-reescrita-postgresql` (não integrado, ver seção 5) | só `docs/` | Sem risco de conflito; entram em qualquer ordem. |
 | 4 | `docs/integracao-validacao-demo` | `tests/integracao.test.js`, `docs/` | Por último: o roteiro e o quadro de validação descrevem o produto final e foram executados sobre a `main` integrada. |
 
 Entre um e outro: atualizar a branch, CI do PR verde, revisão, merge, CI da `main` verde.
 
 ## 5. A integração executada (02/12)
 
-Cada PR foi revisado e aprovado por quem não o abriu, mesclado com merge commit e só depois do CI da `main` verde o próximo entrou.
+Cada PR foi revisado e aprovado por quem não o abriu e mesclado com merge commit, e o CI da `main` ficou verde depois de cada merge. A exceção à regra "só integrar o próximo com a `main` verde" foi o #27: ele foi mesclado às 13h41, quando o CI do merge do #24 (13h29) ainda não tinha disparado por causa do incidente do GitHub Actions. A execução do #24 apareceu às 13h46, verde.
 
 | Ordem | PR | Merge na `main` | CI da `main` depois do merge |
 |:--:|---|---|---|
@@ -56,7 +56,7 @@ Cada PR foi revisado e aprovado por quem não o abriu, mesclado com merge commit
 | 5 | #28 — estado da implementação nos ADRs 0002 e 0003 | — | — |
 
 - **Antes dos merges**, a `main` final foi simulada localmente (os PRs acima mesclados em sequência numa cópia da `main`): nenhum conflito de texto, `npm test` 58/58 no PostgreSQL 16, e `docs/evidencias/cenarios.sh` com os 14 passos no resultado esperado. A simulação seguiu só o README: `cp .env.example .env` sem editar, `npm run db:migrar`, `npm test`, `npm start`.
-- **O que deu errado:** os pushes dos merges #24 e #27 ficaram mais de 10 minutos sem disparar o CI. O motivo era externo: o GitHub registrava um incidente em Actions e Webhooks (githubstatus.com, 02/12). As execuções apareceram depois, ambas verdes. Não forçamos um commit direto na `main` para disparar o CI; esperamos.
+- **O que deu errado:** os pushes dos merges #24 e #27 ficaram mais de 10 minutos sem disparar o CI. O motivo era externo: o GitHub registrava um incidente em Actions e Webhooks (githubstatus.com, 02/12). As execuções apareceram depois, ambas verdes. Não forçamos um commit direto na `main` para disparar o CI.
 - **O que ficou de fora:** o ADR 0004 (PR #8) não entrou. Ele foi fechado em 15/10 por ser quase idêntico ao ADR 0002, e o texto ainda descreve o código em SQLite.
 
 ## Referências
