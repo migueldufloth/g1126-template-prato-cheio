@@ -55,6 +55,21 @@ não verifica se quem cancela é o doador que publicou. Isso fica registrado, n�
 
 Rota: `GET /api/doacoes?tipo=sopa`. Na tela, a lista ganhou um campo de filtro. O texto de doações exibido na lista agora é escapado antes de ir para a página (evita injetar HTML ou script).
 
+### Entrega 3 — História 7 (observações de retirada)
+
+| # | História | Responsável | PR | Testes |
+|---|---|---|---|---|
+| 7 | Como **doador**, quero escrever observações de retirada ao publicar (ex.: "retirar na portaria B"), para que a ONG saiba como buscar sem precisar me ligar. | Lucas Honorato dos Santos | #21 (integrado por engano em `migracao/postgres`; levado para a `main` na integração final) | `observações de retirada na publicação da doação` (5 testes, em `tests/observacoes.test.js`) |
+
+Critérios de aceite:
+
+1. Dado que o doador informa observações ao publicar, quando a ONG consulta a lista, então as observações aparecem junto da doação.
+2. Dado que o doador não informa observações, quando publica, então a doação é aceita e fica sem observações (campo opcional, não atrapalha a simplicidade do cadastro).
+3. Dado observações só com espaços, quando publica, então a doação fica sem observações.
+4. Dado observações com mais de 200 caracteres, ou que não sejam texto, quando publica, então o pedido é recusado com erro 400 e nada é gravado.
+
+Na tela, o formulário "Publicar doação" ganhou o campo "Observações de retirada" e a lista mostra "Obs.: …" quando houver.
+
 ## 2. Ciclo de vida da doação depois desta entrega
 
 ```mermaid
@@ -81,7 +96,7 @@ O diagrama de [`docs/diagramas/estados-doacao.md`](diagramas/estados-doacao.md) 
 | 3 | Expiração "preguiçosa": a reserva vencida é liberada quando alguém consulta, sem agendador | Job/cron em paralelo | Orçamento ~zero, sem infraestrutura nova | `atualizarExpiradas()`, chamada antes de cada leitura e escrita |
 | 4 | Cancelar só é permitido em `disponivel` | Permitir cancelar também `reservada` (avisando a ONG) | Não tirar o alimento de uma ONG que já se comprometeu; não há canal de aviso | `cancelar()` em `src/doacoes.js` |
 | 5 | Cancelamento é um status (`cancelada`), não um `DELETE` | Apagar a linha | Rastreabilidade pedida pela vigilância sanitária (`analise.md`) | colunas `cancelada_em` e `motivo_cancelamento` |
-| 6 | Migrar de SQLite para PostgreSQL | Manter SQLite, MySQL, MongoDB | Concorrência, banco fora da máquina, exigência da disciplina | ADR-0002 e ADR-0003 (ainda não implementado no código) |
+| 6 | Migrar de SQLite para PostgreSQL | Manter SQLite, MySQL, MongoDB | Concorrência, banco fora da máquina, exigência da disciplina | ADR-0002 e ADR-0003; **executada na Entrega 3** (PR #19, `src/db.js` com `pg`) |
 
 ### Trade-offs — Decisão 4 (o que pode ser cancelado)
 
@@ -117,7 +132,7 @@ não fica só no `db.js`, porque o `repositorio.js` usa SQL específico do SQLit
 
 ## 6. Critérios de validação do projeto
 
-- `npm test` passa: 33 testes, cobrindo sucesso e erro de cada operação.
+- `npm test` passa: 33 testes na Entrega 2; **55 testes no PostgreSQL** na Entrega 3, cobrindo sucesso e erro de cada operação.
 - O CI do GitHub Actions fica verde em todo PR (testes + aplicação subindo em `/api/saude`).
 - Todo PR é integrado só depois de um "Approve" de outro integrante.
 - Demo no vídeo: publicar → reservar → confirmar; publicar → cancelar → tentar reservar (erro).

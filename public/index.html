@@ -9,7 +9,7 @@
     h1 { font-size: 1.3rem; }
     fieldset { border: 1px solid #ccc; border-radius: .5rem; margin-bottom: 1rem; }
     label { display: block; margin: .5rem 0 .2rem; font-size: .9rem; }
-    input, button { font-size: 1rem; padding: .6rem; width: 100%; box-sizing: border-box; }
+    input, textarea, button { font-size: 1rem; padding: .6rem; width: 100%; box-sizing: border-box; }
     button { margin-top: .8rem; cursor: pointer; }
     li { border: 1px solid #ddd; border-radius: .5rem; padding: .6rem; margin-bottom: .5rem; list-style: none; }
     ul { padding: 0; }
@@ -26,6 +26,8 @@
     <input id="quantidade" placeholder="Ex.: 10 porções">
     <label for="validade">Validade / retirar até</label>
     <input id="validade" type="date">
+    <label for="observacoes">Observações de retirada (opcional, até 200 caracteres)</label>
+    <textarea id="observacoes" maxlength="200" rows="2" placeholder="Ex.: retirar na portaria B, até 18h"></textarea>
     <button id="publicar">Publicar</button>
   </fieldset>
 
@@ -67,7 +69,8 @@
         : `<li>${filtro ? 'Nenhuma doação disponível desse tipo.' : 'Nenhuma doação disponível no momento.'}</li>`;
       for (const d of doacoes) {
         const li = document.createElement('li');
-        li.innerHTML = `<strong>#${d.id} - ${esc(d.tipo)}</strong> — ${esc(d.quantidade)} (validade: ${esc(d.validade)})<br>`;
+        li.innerHTML = `<strong>#${d.id} - ${esc(d.tipo)}</strong> — ${esc(d.quantidade)} (validade: ${esc(d.validade)})<br>`
+          + (d.observacoes ? `<em>Obs.: ${esc(d.observacoes)}</em><br>` : '');
         
         const btnReservar = document.createElement('button');
         btnReservar.textContent = 'Reservar (tolerância 20 min)';
@@ -141,15 +144,17 @@
       const tipo = document.getElementById('tipo').value;
       const quantidade = document.getElementById('quantidade').value;
       const validade = document.getElementById('validade').value;
+      const observacoes = document.getElementById('observacoes').value;
       const res = await fetch('/api/doacoes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo, quantidade, validade })
+        body: JSON.stringify({ tipo, quantidade, validade, observacoes })
       });
       if (res.ok) {
         document.getElementById('tipo').value = '';
         document.getElementById('quantidade').value = '';
         document.getElementById('validade').value = '';
+        document.getElementById('observacoes').value = '';
         carregar();
       } else {
         const json = await res.json();
