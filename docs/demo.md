@@ -33,7 +33,7 @@ npm start                                         # deve imprimir: Prato Cheio r
 
 | # | Ação exata | Resultado esperado |
 |:--:|---|---|
-| 1 | Em **Publicar doação**: Tipo `Sopa de legumes`, Quantidade `20 porções`, Validade `03/12/2026`, Observações `retirar na portaria B até 18h` → **Publicar**. | Na lista aparece **#1 - Sopa de legumes — 20 porções (validade: 2026-12-03)** e, abaixo, *Obs.: retirar na portaria B até 18h*. Os campos do formulário ficam vazios. |
+| 1 | Em **Publicar doação**: Tipo `Sopa de legumes`, Quantidade `20 porções`, Validade `03/12/2026` (o campo segue o idioma do navegador: em inglês, digitar `12/03/2026`), Observações `retirar na portaria B até 18h` → **Publicar**. | Na lista aparece **#1 - Sopa de legumes — 20 porções (validade: 2026-12-03)** e, abaixo, *Obs.: retirar na portaria B até 18h*. Os campos do formulário ficam vazios. |
 | 2 | Publicar também `Arroz` · `10 kg` · `30/12/2026` e `Leite` · `12 L` · `05/12/2026` (sem observações). Depois digitar `sopa` em **Filtrar por tipo de alimento** e então apagar o filtro. | A lista mostra #1, #2 e #3. Com o filtro `sopa`, só a #1 aparece; sem o filtro, as três voltam. |
 | 3 | No **#3 Leite**, clicar **Cancelar doação (doador)** → OK → motivo `lote vencido` → OK. No terminal, tentar reservar a doação cancelada: `curl -X POST http://localhost:3000/api/doacoes/3/reservar -H "Content-Type: application/json" -d "{\"ong\":\"Casa Esperança\"}"` | Alerta "Doação #3 cancelada." e o leite some da lista. O `curl` responde `{"erro":"doação foi cancelada pelo doador"}` (HTTP 400): a doação cancelada não pode ser reservada. |
 | 4 | No **#2 Arroz**, clicar **Aceitar Imediato** → ONG `Casa Esperança` → OK. | Alerta "Doação #2 aceita com sucesso por Casa Esperança!" e o arroz some da lista (só a sopa fica). |
@@ -58,5 +58,5 @@ Os passos acima, feitos com `curl`, com as respostas reais e o estado final no P
 
 ## Testado por
 
-Outro integrante executou este roteiro sem ajuda: **[nome — não pode ser quem escreveu o roteiro]**, em **[data]**, a partir de um clone novo, seguindo só o README e este arquivo.
-Onde travou / o que mudou no roteiro depois disso: **[preencher]**.
+Outro integrante executou este roteiro: **Miguel Angelo Dufloth Filho**, em **02/12/2026**, a partir de um clone novo do GitHub (`main` em `e828c5b`), seguindo só o README e este arquivo. Os passos na tela foram feitos com um navegador automatizado em viewport de celular, com captura de cada passo, e conferidos por ele. Resultado: 6 de 6 passos como o esperado. Evidência: [`docs/evidencias/demo-tela-2026-12-02.md`](evidencias/demo-tela-2026-12-02.md).
+Onde travou / o que mudou no roteiro depois disso: **não travou. O campo de validade segue o idioma do navegador (`mm/dd/yyyy` em inglês, `dd/mm/aaaa` em português); acrescentamos esse aviso no passo 1.**
